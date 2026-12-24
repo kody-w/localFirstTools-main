@@ -15,6 +15,7 @@ on:
 permissions:
   actions: read
   contents: write
+  pull-requests: write
 
 jobs:
   build-syndication:
@@ -63,8 +64,11 @@ jobs:
           unexpected="$(git diff --cached --name-only | grep -v '^apps/syndication/' || true)"
           test -z "$unexpected"
 
-      - name: Commit and push changed artifacts
+      - name: Commit and propose changed artifacts
         shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BOT_BRANCH: bot/syndication
         run: |
           if git diff --cached --quiet -- apps/syndication/; then
             echo "Syndication artifacts are current."
@@ -72,11 +76,26 @@ jobs:
           fi
           git config user.name "rappterzoo-syndication"
           git config user.email "rappterzoo-syndication@users.noreply.github.com"
-          git commit -m "chore: refresh syndication artifacts"
-          git push origin HEAD:main
+          scripts/propose_bot_change.sh propose "$BOT_BRANCH" "chore: refresh syndication artifacts"
 
       - name: Release repository writer lock
         if: always()
         run: python3 scripts/repository_lock.py release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Its own job, so the writer above never holds permission to start workflows.
+  checks:
+    needs: build-syndication
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the required checks on the proposal
+        run: scripts/propose_bot_change.sh check bot/syndication
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

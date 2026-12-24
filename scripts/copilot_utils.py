@@ -20,7 +20,7 @@ import tempfile
 import time
 from pathlib import Path
 
-MODEL = "claude-opus-4.6"
+MODEL = "claude-opus-5.5"
 MAX_PROMPT_BYTES = 8 * 1024 * 1024
 MAX_RESPONSE_BYTES = 8 * 1024 * 1024
 MAX_ERROR_BYTES = 64 * 1024

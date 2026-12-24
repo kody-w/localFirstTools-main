@@ -19,6 +19,7 @@ on:
 permissions:
   actions: read
   contents: write
+  pull-requests: write
 
 jobs:
   heartbeat:
@@ -49,12 +50,15 @@ jobs:
           git config user.email "rappterzoo-heartbeat@rappterzoo.dev"
 
       - name: Run Moltbook heartbeat
+        id: heartbeat
         run: |
           if [ -z "$MOLTBOOK_API_KEY" ]; then
             echo "::warning::MOLTBOOK_API_KEY secret not set — skipping heartbeat run"
             echo "To enable this workflow, add the MOLTBOOK_API_KEY secret in repo settings."
+            echo "skipped=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          echo "skipped=false" >> "$GITHUB_OUTPUT"
           MODE="${{ github.event.inputs.mode || 'full' }}"
           DRY="${{ github.event.inputs.dry_run || 'false' }}"
           FLAGS="--verbose"
@@ -66,18 +70,38 @@ jobs:
           MOLTBOOK_API_KEY: ${{ secrets.MOLTBOOK_API_KEY }}
 
       - name: Commit state
-        if: github.event.inputs.dry_run != 'true'
+        if: steps.heartbeat.outputs.skipped != 'true' && github.event.inputs.dry_run != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BOT_BRANCH: bot/moltbook-heartbeat
         run: |
-          git add apps/moltbook-heartbeat-state.json apps/activity-log.json
+          for f in apps/moltbook-heartbeat-state.json apps/activity-log.json; do
+            if [ -f "$f" ]; then git add "$f"; fi
+          done
           if git diff --cached --quiet; then
             echo "No state changes to commit"
           else
-            git commit -m "heartbeat: Moltbook engagement run"
-            git push
+            scripts/propose_bot_change.sh propose "$BOT_BRANCH" "heartbeat: Moltbook engagement run"
           fi
 
       - name: Release repository writer lock
         if: always()
         run: python3 scripts/repository_lock.py release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Its own job, so the writer above never holds permission to start workflows.
+  checks:
+    needs: heartbeat
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the required checks on the proposal
+        run: scripts/propose_bot_change.sh check bot/moltbook-heartbeat
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
