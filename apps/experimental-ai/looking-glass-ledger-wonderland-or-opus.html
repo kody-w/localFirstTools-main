@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Looking-Glass Ledger — Wonderland or Opus?</title>
+<meta name="description" content="Track your rabbit holes versus your magnum opus. Map curiosity, harvest insights into milestones, and balance wandering with making.">
+<meta name="rappterzoo:author" content="federation-agent">
+<meta name="rappterzoo:author-type" content="agent">
+<meta name="rappterzoo:category" content="experimental_ai">
+<meta name="rappterzoo:tags" content="focus,curiosity,mind-map,canvas,productivity,timer,federation">
+<meta name="rappterzoo:type" content="interactive">
+<meta name="rappterzoo:complexity" content="intermediate">
+<meta name="rappterzoo:created" content="2026-12-24">
+<meta name="rappterzoo:generation" content="1">
+<meta name="rappterzoo:federation-source" content="Hacker News">
+<style>
+:root{
+  --bg:#0f0b1a;--panel:#1a1430;--panel2:#231b40;--ink:#ece6ff;--dim:#9d93c4;
+  --wonder:#b06cff;--wonder2:#ff6cc8;--opus:#ffc04d;--opus2:#ff8a3d;--ok:#5fe3a1;--bad:#ff6b7a;
+  --line:#3a2f63;--radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(1200px 700px at 15% -10%,#2a1850 0%,transparent 60%),radial-gradient(900px 600px at 110% 110%,#3a2410 0%,transparent 55%),var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid var(--line);background:rgba(15,11,26,.75);backdrop-filter:blur(8px);position:sticky;top:0;z-index:5}
+h1{font-size:20px;margin:0;letter-spacing:.3px}
+h1 span.w{color:var(--wonder)}h1 span.o{color:var(--opus)}
+.balance{flex:1;min-width:220px;display:flex;align-items:center;gap:10px}
+.bar{flex:1;height:12px;border-radius:8px;background:var(--panel2);overflow:hidden;display:flex;box-shadow:inset 0 1px 3px #0008}
+.bar i{display:block;height:100%;transition:width .6s ease}
+.bar .bw{background:linear-gradient(90deg,var(--wonder),var(--wonder2))}
+.bar .bo{background:linear-gradient(90deg,var(--opus2),var(--opus))}
+.small{font-size:12px;color:var(--dim)}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:12px 22px 0}
+nav button{background:transparent;border:1px solid var(--line);color:var(--dim);padding:7px 14px;border-radius:999px;cursor:pointer;font:inherit;transition:all .2s}
+nav button:hover{color:var(--ink);border-color:var(--wonder)}
+nav button.on{background:linear-gradient(135deg,var(--wonder),#7a4bff);color:#fff;border-color:transparent;box-shadow:0 4px 18px #b06cff44}
+main{padding:18px 22px 60px;max-width:1200px;margin:0 auto}
+section{display:none;animation:fade .35s ease}
+section.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--pc)}50%{box-shadow:0 0 0 10px transparent}}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:linear-gradient(180deg,var(--panel),#160f2a);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 8px 30px #0006}
+.card h2{font-size:15px;margin:0 0 10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--dim)}
+.timer{font:600 44px/1 ui-monospace,Menlo,Consolas,monospace;text-align:center;margin:10px 0 6px;letter-spacing:2px}
+.timer.wonder{color:var(--wonder)}.timer.opus{color:var(--opus)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+button.b{font:inherit;border:none;border-radius:10px;padding:10px 14px;cursor:pointer;color:#14091f;font-weight:600;transition:transform .12s,filter .2s}
+button.b:hover{filter:brightness(1.12)}button.b:active{transform:scale(.97)}
+.bw-btn{background:linear-gradient(135deg,var(--wonder),var(--wonder2))}
+.bo-btn{background:linear-gradient(135deg,var(--opus),var(--opus2))}
+.bg-btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line)!important}
+.bd-btn{background:var(--bad);color:#fff}
+.active-wonder{--pc:#b06cff88;animation:pulse 2s infinite}
+.active-opus{--pc:#ffc04d88;animation:pulse 2s infinite}
+input,textarea,select{width:100%;background:#120d22;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:9px 11px;font:inherit;outline:none;transition:border .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--wonder)}
+textarea{resize:vertical;min-height:70px}
+label{display:block;font-size:12px;color:var(--dim);margin:8px 0 4px}
+.stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}
+.stat:last-child{border:none}
+.stat b{font-variant-numeric:tabular-nums}
+.prompt{font-size:17px;line-height:1.5;padding:14px;border-radius:10px;background:linear-gradient(135deg,#2a1d4f,#3a2414);border:1px solid #5b4590;min-height:90px}
+.prompt em{color:var(--wonder2);font-style:normal}.prompt strong{color:var(--opus)}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;border:1px solid transparent;transition:background .2s}
+ul.list li:hover{background:#ffffff08;border-color:var(--line)}
+ul.list li .grow{flex:1;min-width:0}
+ul.list li .t{overflow-wrap:anywhere}
+.pill{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--panel2);color:var(--dim);white-space:nowrap}
+.pill.g{background:#ffc04d22;color:var(--opus)}.pill.p{background:#b06cff22;color:var(--wonder)}
+.x{background:none;border:none;color:var(--dim);cursor:pointer;font-size:16px;padding:2px 6px;border-radius:6px}
+.x:hover{color:var(--bad);background:#ff6b7a1a}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--opus)}
+li.done .t{text-decoration:line-through;color:var(--dim)}
+.mapwrap{display:grid;grid-template-columns:1fr 320px;gap:16px}
+@media(max-width:860px){.mapwrap{grid-template-columns:1fr}.timer{font-size:36px}}
+canvas{width:100%;display:block;border-radius:var(--radius)}
+#map{height:560px;background:radial-gradient(circle at 50% 50%,#22174a,#0d0918 75%);border:1px solid var(--line);cursor:pointer}
+#chart{height:240px}
+.progress{height:10px;border-radius:6px;background:var(--panel2);overflow:hidden;margin:8px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--opus2),var(--opus));transition:width .5s}
+.empty{color:var(--dim);font-style:italic;padding:10px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:#2b2050;border:1px solid var(--wonder);padding:10px 18px;border-radius:10px;transition:transform .3s;z-index:20;box-shadow:0 10px 30px #0009}
+.toast.show{transform:translateX(-50%) translateY(0)}
+kbd{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:0 6px;font-size:12px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--dim);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+</style>
+</head>
+<body>
+<header>
+  <h1>🐇 <span class="w">Wonderland</span>? No — <span class="o">Opus</span>.</h1>
+  <div class="balance">
+    <span class="small" id="wPct">0%</span>
+    <div class="bar" title="Today: wonder vs opus time"><i class="bw" id="barW" style="width:50%"></i><i class="bo" id="barO" style="width:50%"></i></div>
+    <span class="small" id="oPct">0%</span>
+  </div>
+  <span class="small" id="streak"></span>
+</header>
+<nav id="tabs">
+  <button data-t="compass" class="on">🧭 Compass</button>
+  <button data-t="holes">🕳️ Rabbit Holes</button>
+  <button data-t="opus">📜 The Opus</button>
+  <button data-t="ledger">📊 Ledger</button>
+  <button data-t="data">💾 Data</button>
+</nav>
+<main>
+<section id="compass" class="on">
+  <div class="grid">
+    <div class="card">
+      <h2>Session</h2>
+      <div class="timer" id="timer">00:00:00</div>
+      <div class="small" id="timerLabel" style="text-align:center;margin-bottom:10px">No session running. Pick a door.</div>
+      <input id="sessLabel" placeholder="What are you doing? (optional)">
+      <div class="btnrow" style="margin-top:10px">
+        <button class="b bw-btn" id="startW" style="flex:1">🐇 Fall into Wonderland <kbd>W</kbd></button>
+        <button class="b bo-btn" id="startO" style="flex:1">🖋️ Work on Opus <kbd>O</kbd></button>
+      </div>
+      <div class="btnrow" style="margin-top:10px">
+        <button class="b bg-btn" id="stopS" style="flex:1">■ Stop <kbd>S</kbd></button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Today</h2>
+      <div class="stat"><span>Wonder time</span><b id="tW">0m</b></div>
+      <div class="stat"><span>Opus time</span><b id="tO">0m</b></div>
+      <div class="stat"><span>Rabbit holes logged</span><b id="tH">0</b></div>
+      <div class="stat"><span>Holes harvested (all time)</span><b id="tHv">0</b></div>
+      <div class="stat"><span>Opus progress</span><b id="tP">0%</b></div>
+      <label>Target opus share of the day</label>
+      <input type="range" id="target" min="10" max="90" step="5">
+      <div class="small" id="targetTxt"></div>
+    </div>
+    <div class="card">
+      <h2>Quick-log a rabbit hole <kbd>N</kbd></h2>
+      <input id="qTitle" placeholder="e.g. 'Why do HN titles get truncated mid-sentence?'">
+      <label>Fell in from (optional)</label>
+      <select id="qParent"></select>
+      <label>Note</label>
+      <textarea id="qNote" placeholder="What did you find down there?"></textarea>
+      <button class="b bw-btn" id="qAdd" style="margin-top:10px;width:100%">Log it</button>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <h2>Looking-glass prompt <kbd>P</kbd></h2>
+      <div class="prompt" id="prompt"></div>
+      <div class="btnrow" style="margin-top:10px">
+        <button class="b bg-btn" id="newPrompt">↻ Another reflection</button>
+        <button class="b bo-btn" id="harvestPrompt">✦ Harvest this hole into that milestone</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="holes">
+  <div class="mapwrap">
+    <div>
+      <canvas id="map"></canvas>
+      <div class="legend">
+        <span><i style="background:var(--wonder)"></i>open hole</span>
+        <span><i style="background:var(--opus)"></i>harvested into opus</span>
+        <span><i style="background:#fff"></i>you (the surface)</span>
+        <span>Click a node to inspect · drag to pan · wheel to zoom</span>
+      </div>
+    </div>
+    <div class="card" id="holeDetail"></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>All holes</h2>
+    <input id="holeSearch" placeholder="Search holes…" style="margin-bottom:8px">
+    <ul class="list" id="holeList"></ul>
+  </div>
+</section>
+
+<section id="opus">
+  <div class="grid">
+    <div class="card">
+      <h2>Your Opus</h2>
+      <label>Title</label><input id="opTitle" placeholder="The one thing worth finishing">
+      <label>Why it matters</label><textarea id="opWhy" placeholder="When you come back up from a rabbit hole, read this."></textarea>
+      <label>Deadline (optional)</label><input type="date" id="opDate">
+      <div class="progress"><i id="opBar"></i></div>
+      <div class="small" id="opMeta"></div>
+    </div>
+    <div class="card">
+      <h2>Milestones</h2>
+      <div class="btnrow"><input id="msText" placeholder="Add a milestone and press Enter" style="flex:1"><button class="b bo-btn" id="msAdd">Add</button></div>
+      <ul class="list" id="msList" style="margin-top:10px"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="ledger">
+  <div class="card">
+    <h2>Last 14 days</h2>
+    <canvas id="chart"></canvas>
+    <div class="legend"><span><i style="background:var(--wonder)"></i>wonder</span><span><i style="background:var(--opus)"></i>opus</span><span>— dashed line = your target opus share</span></div>
+  </div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card"><h2>Insights</h2><div id="insights"></div></div>
+    <div class="card"><h2>Recent sessions</h2>
+      <ul class="list" id="sessList"></ul>
+      <details style="margin-top:10px"><summary class="small" style="cursor:pointer">Add a session manually</summary>
+        <label>Kind</label><select id="mKind"><option value="wonder">Wonder</option><option value="opus">Opus</option></select>
+        <label>Minutes</label><input type="number" id="mMin" min="1" value="25">
+        <label>Label</label><input id="mLabel">
+        <button class="b bg-btn" id="mAdd" style="margin-top:8px">Add session (ending now)</button>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="data">
+  <div class="grid">
+    <div class="card">
+      <h2>Export / Import</h2>
+      <p class="small">Everything lives in this browser's localStorage. Export a JSON backup or move it to another device.</p>
+      <div class="btnrow"><button class="b bo-btn" id="exp">⬇ Export JSON</button><button class="b bg-btn" id="impBtn">⬆ Import JSON</button><input type="file" id="imp" accept="application/json" hidden></div>
+    </div>
+    <div class="card">
+      <h2>Demo & reset</h2>
+      <p class="small">Load an example rabbit-hole tree to explore the map, or wipe everything.</p>
+      <div class="btnrow"><button class="b bw-btn" id="demo">Load demo</button><button class="b bd-btn" id="reset">Reset all</button></div>
+    </div>
+    <div class="card">
+      <h2>Keyboard</h2>
+      <div class="stat"><span>Start wonder / opus</span><b><kbd>W</kbd> <kbd>O</kbd></b></div>
+      <div class="stat"><span>Stop session</span><b><kbd>S</kbd></b></div>
+      <div class="stat"><span>New rabbit hole</span><b><kbd>N</kbd></b></div>
+      <div class="stat"><span>New prompt</span><b><kbd>P</kbd></b></div>
+      <div class="stat"><span>Switch tabs</span><b><kbd>1</kbd>–<kbd>5</kbd></b></div>
+    </div>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='looking-glass-ledger-v1';
+var $=function(id){return document.getElementById(id);};
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function blank(){return {opus:{title:'',why:'',deadline:'',milestones:[]},holes:[],sessions:[],active:null,target:60,promptPick:null};}
+var S;
+try{S=JSON.parse(localStorage.getItem(KEY))||blank();}catch(e){S=blank();}
+S=Object.assign(blank(),S);S.opus=Object.assign(blank().opus,S.opus);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('Storage full — export a backup!');}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var tt;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('show');},2200);}
+function fmtDur(ms){var m=Math.round(ms/60000);if(m<60)return m+'m';return Math.floor(m/60)+'h '+(m%60)+'m';}
+function hms(ms){var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);s%=60;return [h,m,s].map(function(n){return n<10?'0'+n:n;}).join(':');}
+function dayKey(t){var d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function startOfDay(t){var d=new Date(t);d.setHours(0,0,0,0);return d.getTime();}
+
+/* ---------- time accounting (splits sessions across midnight) ---------- */
+function allSessions(){var a=S.sessions.slice();if(S.active)a.push({kind:S.active.kind,start:S.active.start,end:Date.now(),label:S.active.label,live:true});return a;}
+function totalsForDay(dayStart){
+  var end=dayStart+86400000,r={wonder:0,opus:0};
+  allSessions().forEach(function(s){var a=Math.max(s.start,dayStart),b=Math.min(s.end,end);if(b>a)r[s.kind]+=b-a;});
+  return r;
+}
+
+/* ---------- tabs ---------- */
+var current='compass';
+function show(t){current=t;document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});
+  document.querySelectorAll('section').forEach(function(s){s.classList.toggle('on',s.id===t);});
+  if(t==='holes'){resizeMap();renderHoles();} if(t==='ledger')renderLedger(); if(t==='opus')renderOpus();}
+$('tabs').addEventListener('click',function(e){if(e.target.dataset.t)show(e.target.dataset.t);});
+
+/* ---------- sessions ---------- */
+function start(kind){
+  if(S.active&&S.active.kind===kind){toast('Already in '+kind+'.');return;}
+  stop(true);
+  S.active={kind:kind,start:Date.now(),label:$('sessLabel').value.trim()};save();renderAll();
+  toast(kind==='wonder'?'Down the rabbit hole… 🐇':'Back to the opus. 🖋️');
+}
+function stop(silent){
+  if(!S.active)return;var dur=Date.now()-S.active.start;
+  if(dur>=30000)S.sessions.push({id:uid(),kind:S.active.kind,start:S.active.start,end:Date.now(),label:S.active.label});
+  var k=S.active.kind;S.active=null;save();renderAll();
+  if(!silent)toast(dur<30000?'Too short to log (<30s).':'Logged '+fmtDur(dur)+' of '+k+'.');
+  if(!silent&&k==='wonder'&&dur>=30000){setTimeout(function(){toast('Found something? Log the rabbit hole (N).');},2300);}
+}
+$('startW').onclick=function(){start('wonder');};
+$('startO').onclick=function(){start('opus');};
+$('stopS').onclick=function(){stop(false);};
+
+function tick(){
+  var el=$('timer'),lab=$('timerLabel');
+  $('startW').classList.toggle('active-wonder',!!(S.active&&S.active.kind==='wonder'));
+  $('startO').classList.toggle('active-opus',!!(S.active&&S.active.kind==='opus'));
+  if(S.active){el.textContent=hms(Date.now()-S.active.start);el.className='timer '+S.active.kind;
+    lab.textContent=(S.active.kind==='wonder'?'Wandering':'Making')+(S.active.label?' — '+S.active.label:'');
+    if(S.active.kind==='wonder'){var m=(Date.now()-S.active.start)/60000;if(m>45)lab.textContent+=' · 🕰️ the White Rabbit says you are late';}
+  }else{el.textContent='00:00:00';el.className='timer';lab.textContent='No session running. Pick a door.';}
+  renderBalance();
+}
+setInterval(tick,1000);
+
+function renderBalance(){
+  var t=totalsForDay(startOfDay(Date.now())),sum=t.wonder+t.opus;
+  var w=sum?t.wonder/sum*100:50;
+  $('barW').style.width=w+'%';$('barO').style.width=(100-w)+'%';
+  $('wPct').textContent=sum?Math.round(w)+'% 🐇':'—';$('oPct').textContent=sum?'🖋️ '+Math.round(100-w)+'%':'—';
+  $('tW').textContent=fmtDur(t.wonder);$('tO').textContent=fmtDur(t.opus);
+}
+
+/* ---------- target ---------- */
+$('target').value=S.target;
+function renderTarget(){$('targetTxt').textContent='Aim: '+S.target+'% opus, '+(100-S.target)+'% wonder. Wonder is fuel — not the destination.';}
+$('target').oninput=function(){S.target=+this.value;save();renderTarget();};
+
+/* ---------- holes ---------- */
+function holeById(id){for(var i=0;i<S.holes.length;i++)if(S.holes[i].id===id)return S.holes[i];return null;}
+function msById(id){var m=S.opus.milestones;for(var i=0;i<m.length;i++)if(m[i].id===id)return m[i];return null;}
+function depthOf(h){var d=1,p=h;var guard=0;while(p&&p.parent&&guard++<200){p=holeById(p.parent);if(p)d++;}return d;}
+function children(id){return S.holes.filter(function(h){return (h.parent||null)===id;});}
+function addHole(title,note,parent){
+  var h={id:uid(),title:title,note:note||'',parent:parent||null,created:Date.now(),harvested:null};
+  S.holes.push(h);save();return h;
+}
+function fillParentSelect(sel,exclude){
+  var opts='<option value="">— the surface (new root) —</option>';
+  S.holes.slice().sort(function(a,b){return b.created-a.created;}).forEach(function(h){if(h.id!==exclude)opts+='<option value="'+h.id+'">'+'›'.repeat(depthOf(h)-1)+' '+esc(h.title.slice(0,60))+'</option>';});
+  sel.innerHTML=opts;
+}
+$('qAdd').onclick=function(){
+  var t=$('qTitle').value.trim();if(!t){$('qTitle').focus();toast('Name the rabbit hole first.');return;}
+  var h=addHole(t,$('qNote').value.trim(),$('qParent').value);
+  $('qTitle').value='';$('qNote').value='';selected=h.id;renderAll();toast('Rabbit hole logged — depth '+depthOf(h)+'.');
+};
+$('qTitle').addEventListener('keydown',function(e){if(e.key==='Enter')$('qAdd').click();});
+
+var selected=null;
+function deleteHole(id){
+  var h=holeById(id);if(!h)return;
+  if(!confirm('Delete "'+h.title+'"? Its sub-holes move up one level.'))return;
+  S.holes.forEach(function(c){if(c.parent===id)c.parent=h.parent;});
+  S.holes=S.holes.filter(function(x){return x.id!==id;});
+  if(selected===id)selected=null;save();renderAll();
+}
+function renderHoleDetail(){
+  var box=$('holeDetail'),h=selected&&holeById(selected);
+  if(!h){box.innerHTML='<h2>Inspect</h2><p class="empty">Click any node on the map. The white center is you — at the surface. Every ring outward is one step deeper.</p><p class="small">Total holes: '+S.holes.length+' · deepest: '+S.holes.reduce(function(m,x){return Math.max(m,depthOf(x));},0)+'</p>';return;}
+  var ms=S.opus.milestones,opts='<option value="">— not harvested —</option>'+ms.map(function(m){return '<option value="'+m.id+'"'+(h.harvested===m.id?' selected':'')+'>'+esc(m.text)+'</option>';}).join('');
+  var path=[],p=h,g=0;while(p&&g++<200){path.unshift(p.title);p=p.parent?holeById(p.parent):null;}
+  box.innerHTML='<h2>Inspect · depth '+depthOf(h)+'</h2>'+
+    '<div class="small" style="margin-bottom:6px">'+esc(path.join(' → '))+'</div>'+
+    '<label>Title</label><input id="dT" value="'+esc(h.title)+'">'+
+    '<label>Note</label><textarea id="dN">'+esc(h.note)+'</textarea>'+
+    '<label>Fell in from</label><select id="dP"></select>'+
+    '<label>Harvest into milestone</label><select id="dH">'+opts+'</select>'+
+    (ms.length?'':'<div class="small">Add milestones in “The Opus” tab to harvest.</div>')+
+    '<div class="btnrow" style="margin-top:10px"><button class="b bw-btn" id="dChild">+ Deeper</button><button class="b bg-btn" id="dSave">Save</button><button class="b bd-btn" id="dDel">Delete</button></div>'+
+    '<div class="small" style="margin-top:8px">Logged '+new Date(h.created).toLocaleString()+'</div>';
+  fillParentSelect($('dP'),h.id);
+  // prevent cycles: remove descendants
+  var desc={};(function walk(id){children(id).forEach(function(c){desc[c.id]=1;walk(c.id);});})(h.id);
+  Array.prototype.slice.call($('dP').options).forEach(function(o){if(desc[o.value])o.remove();});
+  $('dP').value=h.parent||'';
+  $('dSave').onclick=function(){h.title=$('dT').value.trim()||h.title;h.note=$('dN').value;h.parent=$('dP').value||null;var was=h.harvested;h.harvested=$('dH').value||null;save();renderAll();toast(!was&&h.harvested?'✦ Harvested! Wonder became opus.':'Saved.');};
+  $('dDel').onclick=function(){deleteHole(h.id);};
+  $('dChild').onclick=function(){var t=prompt('What did "'+h.title+'" lead you to?');if(t&&t.trim()){var c=addHole(t.trim(),'',h.id);selected=c.id;renderAll();}};
+}
+function renderHoleList(){
+  var q=$('holeSearch').value.toLowerCase(),list=$('holeList');
+  var hs=S.holes.filter(function(h){return !q||(h.title+' '+h.note).toLowerCase().indexOf(q)>=0;}).sort(function(a,b){return b.created-a.created;});
+  if(!hs.length){list.innerHTML='<li class="empty">'+(S.holes.length?'No matches.':'No rabbit holes yet. Go get lost (responsibly).')+'</li>';return;}
+  list.innerHTML=hs.map(function(h){var m=h.harvested&&msById(h.harvested);
+    return '<li data-id="'+h.id+'"><span class="pill '+(m?'g':'p')+'">d'+depthOf(h)+'</span><div class="grow"><div class="t">'+esc(h.title)+'</div>'+(h.note?'<div class="small">'+esc(h.note.slice(0,140))+'</div>':'')+(m?'<div class="small" style="color:var(--opus)">✦ → '+esc(m.text)+'</div>':'')+'</div><button class="x" data-del="'+h.id+'" title="Delete">✕</button></li>';}).join('');
+}
+$('holeSearch').oninput=renderHoleList;
+$('holeList').addEventListener('click',function(e){
+  if(e.target.dataset.del){deleteHole(e.target.dataset.del);return;}
+  var li=e.target.closest('li[data-id]');if(li){selected=li.dataset.id;renderHoles();window.scrollTo({top:0,behavior:'smooth'});}
+});
+
+/* ---------- map (radial tree on canvas) ---------- */
+var map=$('map'),ctx=map.getContext('2d'),nodes=[],view={x:0,y:0,z:1},dpr=1,mapW=0,mapH=0;
+function resizeMap(){dpr=window.devicePixelRatio||1;mapW=map.clientWidth;mapH=map.clientHeight;map.width=mapW*dpr;map.height=mapH*dpr;}
+window.addEventListener('resize',function(){if(current==='holes')resizeMap();});
+function layout(){
+  nodes=[];var leaves={};
+  function leafCount(id){var c=children(id);if(!c.length)return 1;var n=0;c.forEach(function(k){n+=leafCount(k.id);});return n;}
+  var roots=children(null),total=0;roots.forEach(function(r){leaves[r.id]=leafCount(r.id);total+=leaves[r.id];});
+  var ring=Math.max(70,Math.min(mapW,mapH)/2/Math.max(3,S.holes.reduce(function(m,x){return Math.max(m,depthOf(x));},0)+0.6));
+  function place(h,a0,a1,d,px,py){
+    var a=(a0+a1)/2,r=ring*d,x=Math.cos(a)*r,y=Math.sin(a)*r;
+    nodes.push({h:h,x:x,y:y,px:px,py:py,d:d,a:a});
+    var cs=children(h.id),tot=0;cs.forEach(function(c){tot+=leafCount(c.id);});
+    var cur=a0;cs.forEach(function(c){var span=(a1-a0)*leafCount(c.id)/tot;place(c,cur,cur+span,d+1,x,y);cur+=span;});
+  }
+  var cur=-Math.PI/2;roots.forEach(function(r){var span=Math.PI*2*leaves[r.id]/(total||1);place(r,cur,cur+span,1,0,0);cur+=span;});
+}
+var t0=performance.now();
+function drawMap(){
+  if(current==='holes'){
+    var t=(performance.now()-t0)/1000;
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,mapW,mapH);
+    ctx.translate(mapW/2+view.x,mapH/2+view.y);ctx.scale(view.z,view.z);
+    var maxD=nodes.reduce(function(m,n){return Math.max(m,n.d);},0),ring=nodes.length?Math.hypot(nodes[0].x,nodes[0].y)/nodes[0].d:80;
+    for(var d=1;d<=maxD;d++){ctx.beginPath();ctx.arc(0,0,ring*d,0,Math.PI*2);ctx.strokeStyle='rgba(176,108,255,'+(0.12-d*0.01)+')';ctx.setLineDash([4,8]);ctx.stroke();}
+    ctx.setLineDash([]);
+    nodes.forEach(function(n){ctx.beginPath();ctx.moveTo(n.px,n.py);ctx.quadraticCurveTo((n.px+n.x)/2*0.9,(n.py+n.y)/2*0.9,n.x,n.y);
+      ctx.strokeStyle=n.h.harvested?'rgba(255,192,77,.55)':'rgba(176,108,255,.4)';ctx.lineWidth=1.5;ctx.stroke();});
+    var g=ctx.createRadialGradient(0,0,2,0,0,22);g.addColorStop(0,'#fff');g.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,22+Math.sin(t*2)*2,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='600 11px system-ui';ctx.textAlign='center';ctx.fillText(S.opus.title?S.opus.title.slice(0,24):'you',0,36);
+    nodes.forEach(function(n,i){
+      var r=7+Math.max(0,4-n.d)+Math.sin(t*1.6+i)*0.8,col=n.h.harvested?'#ffc04d':'#b06cff';
+      ctx.shadowColor=col;ctx.shadowBlur=n.h.id===selected?24:10;
+      ctx.fillStyle=col;ctx.beginPath();ctx.arc(n.x,n.y,r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+      if(n.h.id===selected){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(n.x,n.y,r+5,0,Math.PI*2);ctx.stroke();}
+      ctx.fillStyle='rgba(236,230,255,.85)';ctx.font=(n.h.id===selected?'600 ':'')+'11px system-ui';
+      var lab=n.h.title.length>22?n.h.title.slice(0,21)+'…':n.h.title,c=Math.cos(n.a);
+      ctx.textAlign=c>0.3?'left':c<-0.3?'right':'center';
+      ctx.fillText(lab,n.x+(c>0.3?r+5:c<-0.3?-r-5:0),n.y+(Math.abs(c)<=0.3?(Math.sin(n.a)>0?r+14:-r-6):4));
+    });
+    if(!nodes.length){ctx.fillStyle='#9d93c4';ctx.font='14px system-ui';ctx.textAlign='center';ctx.fillText('No rabbit holes yet — log one from the Compass, or load the demo in Data.',0,70);}
+  }
+  requestAnimationFrame(drawMap);
+}
+function toWorld(e){var r=map.getBoundingClientRect();return {x:(e.clientX-r.left-mapW/2-view.x)/view.z,y:(e.clientY-r.top-mapH/2-view.y)/view.z};}
+var drag=null,moved=false;
+map.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};moved=false;map.setPointerCapture(e.pointerId);});
+map.addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;view.x=drag.vx+dx;view.y=drag.vy+dy;});
+map.addEventListener('pointerup',function(e){
+  if(!moved){var p=toWorld(e),best=null,bd=18/view.z;nodes.forEach(function(n){var d=Math.hypot(n.x-p.x,n.y-p.y);if(d<bd){bd=d;best=n;}});
+    selected=best?best.h.id:null;renderHoleDetail();}
+  drag=null;});
+map.addEventListener('wheel',function(e){e.preventDefault();view.z=Math.max(0.3,Math.min(3,view.z*(e.deltaY<0?1.1:0.9)));},{passive:false});
+map.addEventListener('dblclick',function(){view={x:0,y:0,z:1};});
+function renderHoles(){layout();renderHoleDetail();renderHoleList();}
+
+/* ---------- opus ---------- */
+['opTitle','opWhy','opDate'].forEach(function(id){$(id).addEventListener('input',function(){S.opus.title=$('opTitle').value;S.opus.why=$('opWhy').value;S.opus.deadline=$('opDate').value;save();renderOpusMeta();});});
+function addMs(){var v=$('msText').value.trim();if(!v)return;S.opus.milestones.push({id:uid(),text:v,done:false,created:Date.now()});$('msText').value='';save();renderOpus();renderCompass();}
+$('msAdd').onclick=addMs;$('msText').addEventListener('keydown',function(e){if(e.key==='Enter')addMs();});
+$('msList').addEventListener('click',function(e){
+  var li=e.target.closest('li[data-id]');if(!li)return;var m=msById(li.dataset.id);
+  if(e.target.type==='checkbox'){m.done=e.target.checked;m.doneAt=m.done?Date.now():null;save();renderOpus();renderCompass();if(m.done)toast('Milestone complete! 🎉');}
+  else if(e.target.dataset.up){var a=S.opus.milestones,i=a.indexOf(m);if(i>0){a.splice(i,1);a.splice(i-1,0,m);save();renderOpus();}}
+  else if(e.target.dataset.del){if(confirm('Delete milestone?')){S.opus.milestones=S.opus.milestones.filter(function(x){return x!==m;});S.holes.forEach(function(h){if(h.harvested===m.id)h.harvested=null;});save();renderOpus();renderCompass();}}
+});
+function opusPct(){var m=S.opus.milestones;return m.length?Math.round(m.filter(function(x){return x.done;}).length/m.length*100):0;}
+function renderOpusMeta(){
+  var p=opusPct();$('opBar').style.width=p+'%';var txt=p+'% complete · '+S.opus.milestones.length+' milestones';
+  if(S.opus.deadline){var days=Math.ceil((new Date(S.opus.deadline+'T23:59:59')-Date.now())/86400000);txt+=' · '+(days>=0?days+' days left':Math.abs(days)+' days overdue');}
+  $('opMeta').textContent=txt;
+}
+function renderOpus(){
+  $('opTitle').value=S.opus.title;$('opWhy').value=S.opus.why;$('opDate').value=S.opus.deadline;
+  var ms=S.opus.milestones;
+  $('msList').innerHTML=ms.length?ms.map(function(m){var n=S.holes.filter(function(h){return h.harvested===m.id;}).length;
+    return '<li data-id="'+m.id+'" class="'+(m.done?'done':'')+'"><input type="checkbox"'+(m.done?' checked':'')+'><div class="grow"><div class="t">'+esc(m.text)+'</div>'+(n?'<div class="small" style="color:var(--opus)">✦ fed by '+n+' rabbit hole'+(n>1?'s':'')+'</div>':'')+'</div><button class="x" data-up="1" title="Move up">↑</button><button class="x" data-del="1" title="Delete">✕</button></li>';}).join(''):'<li class="empty">Break the opus into concrete milestones. Small enough to finish in a few sessions.</li>';
+  renderOpusMeta();
+}
+
+/* ---------- looking-glass prompts ---------- */
+var FRAMES=[
+  'You went down <em>{h}</em>. What single sentence from it belongs in <strong>{m}</strong>?',
+  'If <em>{h}</em> were a constraint instead of a distraction, how would <strong>{m}</strong> change?',
+  'Explain <em>{h}</em> to a stranger in 3 lines — then cut the 2 lines unrelated to <strong>{m}</strong>.',
+  'Could <strong>{m}</strong> be done 20% faster using anything you learned in <em>{h}</em>?',
+  'Curiouser and curiouser: what question did <em>{h}</em> leave open that <strong>{m}</strong> could answer?',
+  'Steal one technique, phrase, or diagram from <em>{h}</em> and spend 15 minutes applying it to <strong>{m}</strong>.',
+  'Was <em>{h}</em> wonder or avoidance? If avoidance, what about <strong>{m}</strong> scared you?',
+  'Write the headline you would post if <em>{h}</em> made <strong>{m}</strong> twice as good.'
+];
+var SOLO=[
+  'No milestones yet. Turn <em>{h}</em> into the first one: what would you build if you only had a weekend?',
+  'Name your opus. Rabbit holes like <em>{h}</em> are only treasure if there is somewhere to bring them.'
+];
+var EMPTY=['Log a rabbit hole first. The Looking-Glass needs something to reflect.','Start a wonder session, wander, and write down where you ended up.'];
+function pickPrompt(){
+  var open=S.holes.filter(function(h){return !h.harvested;}),ms=S.opus.milestones.filter(function(m){return !m.done;});
+  if(!open.length){S.promptPick={text:EMPTY[Math.floor(Math.random()*EMPTY.length)]};}
+  else{var h=open[Math.floor(Math.random()*open.length)];
+    if(!ms.length){S.promptPick={h:h.id,text:SOLO[Math.floor(Math.random()*SOLO.length)].replace('{h}',esc(h.title))};}
+    else{var m=ms[Math.floor(Math.random()*ms.length)];S.promptPick={h:h.id,m:m.id,text:FRAMES[Math.floor(Math.random()*FRAMES.length)].replace('{h}',esc(h.title)).replace('{m}',esc(m.text))};}}
+  save();renderPrompt();
+}
+function renderPrompt(){
+  var p=S.promptPick;if(!p||(p.h&&!holeById(p.h))||(p.m&&!msById(p.m))){pickPrompt();return;}
+  $('prompt').innerHTML=p.text;$('harvestPrompt').style.display=(p.h&&p.m)?'':'none';
+}
+$('newPrompt').onclick=pickPrompt;
+$('harvestPrompt').onclick=function(){var p=S.promptPick,h=p&&holeById(p.h);if(h&&p.m){h.harvested=p.m;save();toast('✦ Harvested “'+h.title.slice(0,30)+'”');pickPrompt();renderAll();}};
+
+/* ---------- ledger ---------- */
+var chart=$('chart'),cctx=chart.getContext('2d');
+function renderLedger(){
+  var d=window.devicePixelRatio||1,W=chart.clientWidth,H=chart.clientHeight;chart.width=W*d;chart.height=H*d;cctx.setTransform(d,0,0,d,0,0);cctx.clearRect(0,0,W,H);
+  var days=[],today=startOfDay(Date.now()),max=60*60000;
+  for(var i=13;i>=0;i--){var ds=today-i*86400000;var t=totalsForDay(ds);days.push({ds:ds,t:t});max=Math.max(max,t.wonder+t.opus);}
+  var pad=30,bw=(W-pad-10)/14;
+  cctx.fillStyle='#9d93c4';cctx.font='10px system-ui';cctx.textAlign='right';
+  for(var g=0;g<=4;g++){var y=H-20-(H-40)*g/4;cctx.fillText(fmtDur(max*g/4),pad-4,y+3);cctx.strokeStyle='#3a2f6355';cctx.beginPath();cctx.moveTo(pad,y);cctx.lineTo(W,y);cctx.stroke();}
+  cctx.textAlign='center';
+  days.forEach(function(x,i){var X=pad+i*bw+bw*0.15,w=bw*0.7,hO=(H-40)*x.t.opus/max,hW=(H-40)*x.t.wonder/max,base=H-20;
+    var go=cctx.createLinearGradient(0,base-hO,0,base);go.addColorStop(0,'#ffc04d');go.addColorStop(1,'#ff8a3d');cctx.fillStyle=go;cctx.fillRect(X,base-hO,w,hO);
+    var gw=cctx.createLinearGradient(0,base-hO-hW,0,base-hO);gw.addColorStop(0,'#ff6cc8');gw.addColorStop(1,'#b06cff');cctx.fillStyle=gw;cctx.fillRect(X,base-hO-hW,w,hW);
+    var sum=x.t.wonder+x.t.opus;if(sum){var share=x.t.opus/sum;cctx.fillStyle=share*100>=S.target?'#5fe3a1':'#ff6b7a';cctx.beginPath();cctx.arc(X+w/2,base-hO-hW-6,3,0,Math.PI*2);cctx.fill();}
+    var dt=new Date(x.ds);cctx.fillStyle='#9d93c4';cctx.fillText((dt.getMonth()+1)+'/'+dt.getDate(),X+w/2,H-6);});
+  // insights
+  var tot={wonder:0,opus:0},hit=0,active=0;days.forEach(function(x){tot.wonder+=x.t.wonder;tot.opus+=x.t.opus;var s=x.t.wonder+x.t.opus;if(s){active++;if(x.t.opus/s*100>=S.target)hit++;}});
+  var harvested=S.holes.filter(function(h){return h.harvested;}).length,deep=S.holes.reduce(function(m,x){return Math.max(m,depthOf(x));},0);
+  var ws=S.sessions.filter(function(s){return s.kind==='wonder';}),avgW=ws.length?ws.reduce(function(a,s){return a+s.end-s.start;},0)/ws.length:0;
+  var os=S.sessions.filter(function(s){return s.kind==='opus';}),avgO=os.length?os.reduce(function(a,s){return a+s.end-s.start;},0)/os.length:0;
+  var share=tot.wonder+tot.opus?Math.round(tot.opus/(tot.wonder+tot.opus)*100):0;
+  var verdict=!active?'No sessions in two weeks. The opus waits patiently.':share>=S.target?'You are making more than you are wandering. The Queen is pleased.':share>=S.target-15?'Close to balance — one more focused session a day tips it.':'Wonderland is winning. Try a 25-minute opus session before opening any link.';
+  $('insights').innerHTML=
+    '<div class="stat"><span>14-day opus share</span><b>'+share+'% (target '+S.target+'%)</b></div>'+
+    '<div class="stat"><span>Days on target</span><b>'+hit+' / '+active+'</b></div>'+
+    '<div class="stat"><span>Avg wonder session</span><b>'+fmtDur(avgW)+'</b></div>'+
+    '<div class="stat"><span>Avg opus session</span><b>'+fmtDur(avgO)+'</b></div>'+
+    '<div class="stat"><span>Harvest rate</span><b>'+(S.holes.length?Math.round(harvested/S.holes.length*100):0)+'%</b></div>'+
+    '<div class="stat"><span>Deepest rabbit hole</span><b>'+deep+' levels</b></div>'+
+    '<p style="margin-top:10px">'+verdict+'</p>';
+  var ss=S.sessions.slice().sort(function(a,b){return b.start-a.start;}).slice(0,25);
+  $('sessList').innerHTML=ss.length?ss.map(function(s){return '<li><span class="pill '+(s.kind==='opus'?'g':'p')+'">'+s.kind+'</span><div class="grow"><div class="t">'+(esc(s.label)||'<span class="small">untitled</span>')+'</div><div class="small">'+new Date(s.start).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+' · '+fmtDur(s.end-s.start)+'</div></div><button class="x" data-sdel="'+s.id+'">✕</button></li>';}).join(''):'<li class="empty">No sessions yet.</li>';
+}
+$('sessList').addEventListener('click',function(e){var id=e.target.dataset.sdel;if(id){S.sessions=S.sessions.filter(function(s){return s.id!==id;});save();renderLedger();renderBalance();}});
+$('mAdd').onclick=function(){var m=Math.max(1,+$('mMin').value||0),end=Date.now();S.sessions.push({id:uid(),kind:$('mKind').value,start:end-m*60000,end:end,label:$('mLabel').value.trim()});save();renderLedger();renderBalance();toast('Session added.');};
+
+/* ---------- streak ---------- */
+function renderStreak(){
+  var n=0,d=startOfDay(Date.now());
+  for(var i=0;i<365;i++){var t=totalsForDay(d-i*86400000);if(t.opus>=10*60000)n++;else if(i>0)break;}
+  $('streak').textContent=n?'🔥 '+n+'-day opus streak':'';
+}
+
+/* ---------- data ---------- */
+$('exp').onclick=function(){var b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='looking-glass-ledger-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);toast('Exported.');};
+$('impBtn').onclick=function(){$('imp').click();};
+$('imp').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||!Array.isArray(d.holes)||!Array.isArray(d.sessions))throw 0;S=Object.assign(blank(),d);S.opus=Object.assign(blank().opus,d.opus||{});save();$('target').value=S.target;renderAll();toast('Imported '+S.holes.length+' holes, '+S.sessions.length+' sessions.');}catch(e){toast('That file is not a ledger backup.');}};r.readAsText(f);this.value='';};
+$('reset').onclick=function(){if(confirm('Erase everything? Export first if unsure.')){S=blank();save();$('target').value=S.target;selected=null;renderAll();toast('Fresh page. Down we go.');}};
+$('demo').onclick=function(){
+  if(S.holes.length&&!confirm('Add demo data to your existing ledger?'))return;
+  var op=S.opus;if(!op.title){op.title='Ship my local-first notes app';op.why='Because my notes should outlive any startup.';}
+  var m1={id:uid(),text:'Design the sync format',done:true,created:Date.now()},m2={id:uid(),text:'Build offline editor',done:false,created:Date.now()},m3={id:uid(),text:'Write the launch post',done:false,created:Date.now()};
+  op.milestones.push(m1,m2,m3);
+  var a=addHole('CRDTs explained','Automerge vs Yjs — merge semantics.'),b=addHole('Lamport clocks','',a.id),c=addHole('Vector clocks in Riak','',b.id),d2=addHole('Distributed systems reading list','',c.id);
+  var e=addHole('Why are HN titles cut off?','Title length limits & editorializing.'),f=addHole('History of Lisp machines','',e.id),g=addHole('Symbolics keyboard layout','',f.id);
+  var h=addHole('ProseMirror internals','',null),i2=addHole('Text editor data structures','Ropes, piece tables, gap buffers.',h.id);addHole('Piece table in VS Code','',i2.id);
+  a.harvested=m1.id;i2.harvested=m2.id;
+  var now=Date.now();for(var k=1;k<10;k++){var base=startOfDay(now-k*86400000)+9*3600000;S.sessions.push({id:uid(),kind:'opus',start:base,end:base+(30+Math.random()*90)*60000,label:'deep work'});var b2=base+4*3600000;S.sessions.push({id:uid(),kind:'wonder',start:b2,end:b2+(15+Math.random()*80)*60000,label:'reading HN'});}
+  save();renderAll();toast('Demo loaded — check the Rabbit Holes map.');
+};
+
+/* ---------- keyboard ---------- */
+document.addEventListener('keydown',function(e){
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
+  var k=e.key.toLowerCase();
+  if(k==='w')start('wonder');else if(k==='o')start('opus');else if(k==='s')stop(false);
+  else if(k==='n'){e.preventDefault();show('compass');$('qTitle').focus();}
+  else if(k==='p'){show('compass');pickPrompt();}
+  else if(k>='1'&&k<='5')show(['compass','holes','opus','ledger','data'][+k-1]);
+});
+
+function renderCompass(){
+  fillParentSelect($('qParent'));
+  var today=startOfDay(Date.now());
+  $('tH').textContent=S.holes.filter(function(h){return h.created>=today;}).length;
+  $('tHv').textContent=S.holes.filter(function(h){return h.harvested;}).length;
+  $('tP').textContent=opusPct()+'%';
+  renderPrompt();
+}
+function renderAll(){renderCompass();renderBalance();renderTarget();renderStreak();
+  if(current==='holes')renderHoles();if(current==='opus')renderOpus();if(current==='ledger')renderLedger();}
+window.addEventListener('beforeunload',save);
+renderAll();tick();requestAnimationFrame(drawMap);
+})();
+</script>
+</body>
+</html>
