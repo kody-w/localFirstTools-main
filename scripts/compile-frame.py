@@ -380,7 +380,7 @@ Return ONLY the complete rewritten HTML."""
 
     cmd = [
         "gh", "copilot",
-        "--model", "claude-opus-4.6",
+        "--model", "claude-opus-5.5",
         "-p", prompt,
         "--no-ask-user",
     ]

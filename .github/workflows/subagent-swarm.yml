@@ -19,10 +19,30 @@ on:
 permissions:
   actions: read
   contents: write
+  copilot-requests: write
+  pull-requests: write
   issues: write
 
 jobs:
+  waiting:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      waiting: ${{ steps.last.outputs.waiting }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: See whether the last proposal still needs a decision
+        id: last
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if scripts/propose_bot_change.sh waiting bot/subagent-swarm; then
+            echo "waiting=true" >> "$GITHUB_OUTPUT"
+          fi
+
   swarm:
+    needs: waiting
+    if: needs.waiting.outputs.waiting != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -63,8 +83,11 @@ jobs:
         if: github.event.inputs.dry_run != 'true'
         run: python3 scripts/generate_feeds.py --verbose
 
-      - name: Commit and push
+      - name: Commit and propose changes
         if: github.event.inputs.dry_run != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BOT_BRANCH: bot/subagent-swarm
         run: |
           git add -A
           if git diff --cached --quiet; then
@@ -78,12 +101,27 @@ jobs:
             print(', '.join(names[:5]))
           except: print('subagents')
           ")
-            git commit -m "🐝 Swarm: $AGENTS"
-            git push
+            scripts/propose_bot_change.sh propose "$BOT_BRANCH" "🐝 Swarm: $AGENTS"
           fi
 
       - name: Release repository writer lock
         if: always()
         run: python3 scripts/repository_lock.py release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Its own job, so the writer above never holds permission to start workflows.
+  checks:
+    needs: swarm
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the required checks on the proposal
+        run: scripts/propose_bot_change.sh check bot/subagent-swarm
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

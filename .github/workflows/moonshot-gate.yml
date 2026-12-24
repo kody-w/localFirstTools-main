@@ -33,7 +33,7 @@ concurrency:
 
 jobs:
   moonshot-gate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # Playwright 1.58 has no Ubuntu 26 build
     timeout-minutes: 30
     env:
       PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
@@ -41,6 +41,7 @@ jobs:
       HEAD_SHA: ${{ github.event.pull_request.head.sha || inputs.head_sha }}
       HEAD_REF: ${{ github.event.pull_request.head.ref || inputs.head_ref }}
       AGENT_FAIR_RELEASE_PR: ${{ github.event_name == 'workflow_dispatch' && (startsWith(inputs.head_ref, 'release/agent-fair-') || startsWith(github.ref_name, 'release/agent-fair-')) }}
+      BOT_PR: ${{ github.event_name == 'workflow_dispatch' && startsWith(inputs.head_ref, 'bot/') }}
 
     steps:
       - name: Bind release dispatch to trusted main
@@ -53,7 +54,7 @@ jobs:
 
       - name: Publish pending released Moonshot status
         id: moonshot_status
-        if: env.AGENT_FAIR_RELEASE_PR == 'true'
+        if: env.AGENT_FAIR_RELEASE_PR == 'true' || env.BOT_PR == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           STATUS_CONTEXT: moonshot-gate
@@ -204,7 +205,7 @@ jobs:
           apps/3d-immersive/organism-observatory.html
 
       - name: Publish explicit released Moonshot status
-        if: always() && env.AGENT_FAIR_RELEASE_PR == 'true' && steps.moonshot_status.outcome == 'success'
+        if: always() && (env.AGENT_FAIR_RELEASE_PR == 'true' || env.BOT_PR == 'true') && steps.moonshot_status.outcome == 'success'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           JOB_STATUS: ${{ job.status }}

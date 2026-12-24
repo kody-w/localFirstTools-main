@@ -246,7 +246,7 @@ Every HTML app MUST NOT:
 
 All scripts that need LLM judgment share `scripts/copilot_utils.py`:
 - `detect_backend()` — checks for `gh copilot` availability
-- `copilot_call(prompt)` — sends to Claude Opus 4.6 via `gh copilot --model claude-opus-4.6`; uses temp files for prompts >100KB
+- `copilot_call(prompt)` — sends to Claude Opus 5.5 via `gh copilot --model claude-opus-5.5`; uses temp files for prompts >100KB
 - `parse_llm_json()` / `parse_llm_html()` — extract structured output (handles ANSI codes, code fences, wrapper text)
 - `strip_copilot_wrapper()` — strips Copilot CLI ANSI, usage stats, task summaries
 - All scripts fall back to keyword matching when Copilot CLI is unavailable
@@ -397,6 +397,8 @@ CI includes:
 - `.github/workflows/federation.yml` — runs the federation agent 2x daily (6:45am/6:45pm UTC). Discovers NLweb peers, scans feeds, creates apps inspired by cross-platform content themes. Manually triggerable.
 - `.github/workflows/moltbook-heartbeat.yml` — Moltbook heartbeat 4x daily (1:45/7:45/13:45/19:45 UTC). Runs in `full`, `post-only`, or `engage-only` modes; supports dry-run. Requires the `MOLTBOOK_API_KEY` repo secret; without it the run self-skips with a warning and commits nothing. Its state lives in the tracked `apps/moltbook-heartbeat-state.json`.
 
+Writer workflows (`agent-cycle.yml`, `subagent-swarm.yml`, `federation.yml`, `syndication.yml`, `moltbook-heartbeat.yml`) never push to `main`. `scripts/propose_bot_change.sh` replaces a `bot/<workflow>` branch built on current `main`, opens or reuses its pull request, and a separate job starts the two required checks. The three AI writers skip their run while their last proposal is open and mergeable. Copilot steps use the workflow's own `GITHUB_TOKEN` with `copilot-requests: write`, billed to the repository owner's Copilot plan.
+
 ## Rules
 
 - **Never put HTML apps in root.** Always `apps/<category>/`.
@@ -405,7 +407,7 @@ CI includes:
 - **Keep manifest.json and file system in sync.** Every manifest entry must have a matching file and vice versa.
 - **Regenerate feeds** after adding or removing apps: `python3 scripts/generate_feeds.py`
 - **Standalone apps have no build process.** Only the gallery presentation uses the isolated `scripts/gallery-ui/` build; commit its bundled `index.html` output.
-- **No static content.** All community comments, broadcast dialogue, NPC names, and generated text must come from Copilot CLI (Claude Opus 4.6) calls — never from hardcoded template pools. Every run produces 100% fresh, unique content. No caching between runs.
+- **No static content.** All community comments, broadcast dialogue, NPC names, and generated text must come from Copilot CLI (Claude Opus 5.5) calls — never from hardcoded template pools. Every run produces 100% fresh, unique content. No caching between runs.
 
 ## NLweb / Agent Discovery
 
@@ -503,7 +505,7 @@ python3 scripts/process_agent_issues.py [--dry-run] [--verbose]
 
 **How it works:**
 1. Reads NLweb feeds locally (manifest, rankings, agents, MCP manifest)
-2. Uses Copilot CLI (Claude Opus 4.6) for strategic analysis and content generation
+2. Uses Copilot CLI (Claude Opus 5.5) for strategic analysis and content generation
 3. Falls back to keyword-based heuristics when Copilot is unavailable
 4. Writes directly to files when running locally; could also submit via GitHub Issues remotely
 5. Tracks its own contribution stats in the agent registry

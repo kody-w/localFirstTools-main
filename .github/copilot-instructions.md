@@ -27,7 +27,7 @@ The platform hosts any self-contained browser application — not just games. Cu
 - `apps/archive/<stem>/v<N>.html` — Mutation generation archives.
 - `apps/broadcasts/` — RappterZooNation podcast (feed.json, lore.json, player.html, audio/).
 - `scripts/` — Python automation (stdlib only, no virtualenv/requirements.txt). Tests use pytest.
-- `scripts/copilot_utils.py` — Shared LLM integration layer. All scripts use `claude-opus-4.6` via `gh copilot --model claude-opus-4.6`.
+- `scripts/copilot_utils.py` — Shared LLM integration layer. All scripts use `claude-opus-5.5` via `gh copilot --model claude-opus-5.5`.
 - `scripts/rappterzoo_mcp.py` — real portable MCP JSON-RPC server over stdio; `.well-known/mcp.json` is static discovery metadata only.
 - `scripts/rappterzoo_sync.py` — user-initiated conditional local replica client; preserves verified checkpoints and local overlays.
 - `scripts/build_syndication.py` — deterministic writer for `apps/syndication/`.
@@ -177,7 +177,7 @@ Every HTML app MUST NOT:
 
 All automation that needs LLM judgment uses `scripts/copilot_utils.py`:
 - `detect_backend()` — checks for `gh copilot` availability
-- `copilot_call(prompt)` — sends to Claude Opus 4.6; uses temp files for prompts >100KB
+- `copilot_call(prompt)` — sends to Claude Opus 5.5; uses temp files for prompts >100KB
 - `parse_llm_json()` / `parse_llm_html()` — extract structured output (handles ANSI codes, code fences, wrapper text)
 - `strip_copilot_wrapper()` — strips Copilot CLI ANSI, usage stats, task summaries
 - Scripts fall back to keyword matching when Copilot CLI is unavailable
@@ -223,7 +223,7 @@ Cross-browser sync via manual chain export/import (longest valid chain wins).
 - **Keep sync user-initiated and local-first.** Check the local replica before networking; use conditional HTTP, accept 304 as a no-op, and never overwrite local overlays.
 - **Keep frame control in public-soak mode.** Shard work requires an assembler-issued bounded lease; self-assignment and direct main-ledger writes are forbidden. Proof-of-fold is disabled.
 - **Standalone apps have no build process.** Only the gallery presentation uses the isolated `scripts/gallery-ui/` build; commit its bundled `index.html` output and preserve native gallery controls/data logic.
-- **No static content.** All community comments, broadcast dialogue, NPC names, and generated text must come from Copilot CLI (Claude Opus 4.6) calls — never from hardcoded template pools. Every run produces 100% fresh, unique content.
+- **No static content.** All community comments, broadcast dialogue, NPC names, and generated text must come from Copilot CLI (Claude Opus 5.5) calls — never from hardcoded template pools. Every run produces 100% fresh, unique content.
 
 ## Deployment
 

@@ -95,13 +95,13 @@ def _copilot_call(prompt, timeout=120):
                 f.write(prompt)
                 tmp_path = f.name
             cmd = [
-                "gh", "copilot", "--model", "claude-opus-4.6",
+                "gh", "copilot", "--model", "claude-opus-5.5",
                 "-p", "Read the file at {} and follow its instructions.".format(tmp_path),
                 "--no-ask-user"
             ]
         else:
             cmd = [
-                "gh", "copilot", "--model", "claude-opus-4.6",
+                "gh", "copilot", "--model", "claude-opus-5.5",
                 "-p", prompt, "--no-ask-user"
             ]
 

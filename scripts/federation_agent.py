@@ -95,7 +95,7 @@ def _has_copilot():
 def _copilot(prompt, timeout=180):
     try:
         r = subprocess.run(
-            ["gh", "copilot", "--model", "claude-opus-4.6", "-p", prompt, "--no-ask-user"],
+            ["gh", "copilot", "--model", "claude-opus-5.5", "-p", prompt, "--no-ask-user"],
             capture_output=True, text=True, timeout=timeout
         )
         return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None

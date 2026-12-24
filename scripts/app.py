@@ -31,7 +31,7 @@ from flask_cors import CORS
 app = Flask(__name__)
 CORS(app)
 
-MODEL = "claude-opus-4.6"
+MODEL = "claude-opus-5.5"
 
 ROOT = Path(__file__).resolve().parent.parent
 APPS_DIR = ROOT / "apps"

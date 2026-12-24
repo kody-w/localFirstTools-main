@@ -32,10 +32,30 @@ on:
 permissions:
   actions: read
   contents: write
+  copilot-requests: write
+  pull-requests: write
   issues: write
 
 jobs:
+  waiting:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      waiting: ${{ steps.last.outputs.waiting }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: See whether the last proposal still needs a decision
+        id: last
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if scripts/propose_bot_change.sh waiting bot/agent-cycle; then
+            echo "waiting=true" >> "$GITHUB_OUTPUT"
+          fi
+
   agent:
+    needs: waiting
+    if: needs.waiting.outputs.waiting != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -89,19 +109,37 @@ jobs:
         if: github.event.inputs.dry_run != 'true'
         run: python3 scripts/generate_feeds.py --verbose
 
-      - name: Commit and push
+      - name: Commit and propose changes
         if: github.event.inputs.dry_run != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BOT_BRANCH: bot/agent-cycle
         run: |
           git add -A
           if git diff --cached --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "🤖 Agent cycle: $(date -u +%Y-%m-%d)"
-            git push
+            scripts/propose_bot_change.sh propose "$BOT_BRANCH" "🤖 Agent cycle: $(date -u +%Y-%m-%d)"
           fi
 
       - name: Release repository writer lock
         if: always()
         run: python3 scripts/repository_lock.py release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Its own job, so the writer above never holds permission to start workflows.
+  checks:
+    needs: agent
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the required checks on the proposal
+        run: scripts/propose_bot_change.sh check bot/agent-cycle
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

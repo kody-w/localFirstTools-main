@@ -2,7 +2,7 @@
 """
 autosort.py — Copilot Intelligence-powered pipeline for localFirstTools-main
 
-Uses Claude Opus 4.6 via GitHub Copilot CLI/SDK to analyze HTML files,
+Uses Claude Opus 5.5 via GitHub Copilot CLI/SDK to analyze HTML files,
 generate descriptive filenames, categorize by content, and update the manifest.
 
 Falls back to keyword matching if Copilot is unavailable.
@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 APPS_DIR = ROOT / "apps"
 MANIFEST_PATH = APPS_DIR / "manifest.json"
 
-MODEL = "claude-opus-4.6"
+MODEL = "claude-opus-5.5"
 
 # Files that belong in root — never touch these
 ROOT_WHITELIST = {
